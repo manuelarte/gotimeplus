@@ -8,6 +8,21 @@ import (
 	"github.com/manuelarte/gotimeplus/localtime"
 )
 
+func TestNewOutOfRangeDateTime(t *testing.T) {
+	t.Parallel()
+
+	datetime := New(2024, time.February, 30, 25, 0, 0, 0)
+	want := time.Date(2024, time.March, 2, 1, 0, 0, 0, time.UTC)
+
+	if got := datetime.ToTime(time.UTC); !got.Equal(want) {
+		t.Errorf("ToTime() = %v, want %v", got, want)
+	}
+
+	if !datetime.Equal(New(2024, time.March, 2, 1, 0, 0, 0)) {
+		t.Error("Equal() should compare normalized date-times")
+	}
+}
+
 func TestNewFromEqual(t *testing.T) {
 	t.Parallel()
 

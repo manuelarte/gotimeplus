@@ -32,7 +32,8 @@ type (
 	}
 )
 
-// New Creates a new YearMonth.
+// New constructs a YearMonth, retaining out-of-range months.
+// Comparisons use the stored fields; AddMonths and AddYears normalize the month.
 func New(year int, month time.Month) YearMonth {
 	return yearMonth{
 		year:  year,

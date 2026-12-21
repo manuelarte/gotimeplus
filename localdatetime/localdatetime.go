@@ -31,7 +31,9 @@ type (
 	}
 )
 
-// New LocalDateTime from year, month, day, hour, minutes, seconds, and nanoseconds.
+// New constructs a LocalDateTime from date and time fields.
+// Out-of-range fields are retained and normalized by ToTime and comparisons,
+// like [time.Date].
 func New(year int, month time.Month, day, hour, minutes, sec, nsec int) LocalDateTime {
 	return NewFrom(localdate.New(year, month, day), localtime.New(hour, minutes, sec, nsec))
 }

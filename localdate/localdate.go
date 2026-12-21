@@ -30,7 +30,8 @@ type (
 	}
 )
 
-// New LocalDate from year, month and day.
+// New constructs a LocalDate from year, month and day.
+// It retains out-of-range fields; ToTime and comparisons normalize them like [time.Date].
 func New(year int, month time.Month, day int) LocalDate {
 	return &localDate{
 		year:  year,

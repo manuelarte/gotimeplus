@@ -12,6 +12,7 @@ GoTime Plus is a Go library that adds some missing functionality to the standard
     - [LocalDate](#localdate)
     - [LocalTime](#localtime)
     - [LocalDateTime](#localdatetime)
+    - [YearMonth](#yearmonth)
     - [TimePeriod](#timeperiod)
   - 📂[Examples](#examples)
 
@@ -58,8 +59,19 @@ It cannot represent a `time.Time` without additional information such as a time-
 e.g.:
 
 ```go
-newYear2025 := localdatetime.New(localdate.New(2025, 1, 1), localtime.New(0, 0, 0, 0))
+newYear2025 := localdatetime.New(2025, time.January, 1, 0, 0, 0, 0)
 ```
+
+`LocalDate`, `LocalTime`, and `LocalDateTime` retain out-of-range fields instead
+of rejecting them. Conversion to `time.Time` and comparisons normalize those
+fields as `time.Date` does. For example, a `LocalTime` of 25:00 converts to
+01:00 on the day after the supplied date; its `Hour` getter still returns 25.
+`LocalTime` comparisons use a fixed reference date, so 25:00 is after 01:00.
+
+### YearMonth
+
+`yearmonth.New` also retains out-of-range months. Comparisons use the stored
+fields, whereas `AddMonths` and `AddYears` normalize the resulting year and month.
 
 ### TimePeriod
 

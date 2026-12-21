@@ -33,7 +33,9 @@ type (
 	}
 )
 
-// New LocalTime from hours, minutes, seconds, and nanoseconds.
+// New constructs a LocalTime from hours, minutes, seconds, and nanoseconds.
+// It retains out-of-range fields. ToTime normalizes them like [time.Date],
+// including any overflow into the supplied date. Comparisons use a fixed date.
 func New(hour, minutes, sec, nsec int) LocalTime {
 	return &localTime{
 		hour: hour,

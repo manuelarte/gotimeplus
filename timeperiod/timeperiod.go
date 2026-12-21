@@ -41,6 +41,17 @@ type (
 	}
 )
 
+// Must Create a new time period based on a start time, and an end time
+// Panics if end time is before the start time.
+func Must(startTime, endTime *time.Time) TimePeriod {
+	period, err := New(startTime, endTime)
+	if err != nil {
+		panic(err)
+	}
+
+	return period
+}
+
 // New Creates a new TimePeriod based on copies of the start and end times.
 // Returns either the time period of an error if the end time is before the start time.
 func New(startTime, endTime *time.Time) (TimePeriod, error) {
@@ -52,17 +63,6 @@ func New(startTime, endTime *time.Time) (TimePeriod, error) {
 		startTime: copyTime(startTime),
 		endTime:   copyTime(endTime),
 	}, nil
-}
-
-// Must Create a new time period based on a start time, and an end time
-// Panics if end time is before the start time.
-func Must(startTime, endTime *time.Time) TimePeriod {
-	period, err := New(startTime, endTime)
-	if err != nil {
-		panic(err)
-	}
-
-	return period
 }
 
 // Duration Returns the duration of this period.
@@ -146,5 +146,6 @@ func copyTime(t *time.Time) *time.Time {
 	}
 
 	value := *t
+
 	return &value
 }
