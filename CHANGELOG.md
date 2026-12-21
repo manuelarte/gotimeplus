@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/manuelarte/gotimeplus/compare/v0.1.0...v0.2.0) (2026-12-21)
+
+
+### Features
+
+* add yearmonth ([#38](https://github.com/manuelarte/gotimeplus/issues/38)) ([28ea365](https://github.com/manuelarte/gotimeplus/commit/28ea365e965999cb1d572e5920ef621c24446f86))
+
+
+### Bug Fixes
+
+* mutating time ([#43](https://github.com/manuelarte/gotimeplus/issues/43)) ([76f13c6](https://github.com/manuelarte/gotimeplus/commit/76f13c656e39041cabb9475fa932767bb44ac781))
+
 ## [0.1.0](https://github.com/manuelarte/gotimeplus/compare/v0.0.4...v0.1.0) (2025-07-13)
 
 
