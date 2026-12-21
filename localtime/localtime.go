@@ -23,6 +23,8 @@ type (
 		Min() int
 		Nanosecond() int
 		Sec() int
+		// String formats the local time.
+		String() string
 		// ToTime converts the LocalTime to a time.Time provided with a LocalDate and a location.
 		ToTime(localDate localdate.LocalDate, loc *time.Location) time.Time
 	}
@@ -33,7 +35,9 @@ type (
 	}
 )
 
-// New LocalTime from hours, minutes, seconds, and nanoseconds.
+// New constructs a LocalTime from hours, minutes, seconds, and nanoseconds.
+// It retains out-of-range fields. ToTime normalizes them like [time.Date],
+// including any overflow into the supplied date. Comparisons use a fixed date.
 func New(hour, minutes, sec, nsec int) LocalTime {
 	return &localTime{
 		hour: hour,

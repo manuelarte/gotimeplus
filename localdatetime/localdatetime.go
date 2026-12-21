@@ -20,6 +20,8 @@ type (
 		Before(other LocalDateTime) bool
 		// Equal reports whether the LocalDateTime is equal to the given other LocalDateTime.
 		Equal(other LocalDateTime) bool
+		// String formats the local date and time.
+		String() string
 		// ToTime converts the LocalDateTime to a time.Time in the provided location.
 		ToTime(loc *time.Location) time.Time
 	}
@@ -31,7 +33,9 @@ type (
 	}
 )
 
-// New LocalDateTime from year, month, day, hour, minutes, seconds, and nanoseconds.
+// New constructs a LocalDateTime from date and time fields.
+// Out-of-range fields are retained and normalized by ToTime and comparisons,
+// like [time.Date].
 func New(year int, month time.Month, day, hour, minutes, sec, nsec int) LocalDateTime {
 	return NewFrom(localdate.New(year, month, day), localtime.New(hour, minutes, sec, nsec))
 }

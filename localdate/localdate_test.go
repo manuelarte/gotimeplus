@@ -5,6 +5,24 @@ import (
 	"time"
 )
 
+func TestNewOutOfRangeDate(t *testing.T) {
+	t.Parallel()
+
+	date := New(2024, time.February, 30)
+	if date.Month() != time.February || date.Day() != 30 {
+		t.Errorf("New() fields = %v/%v, want February 30", date.Month(), date.Day())
+	}
+
+	want := time.Date(2024, time.March, 1, 0, 0, 0, 0, time.UTC)
+	if got := date.ToTime(time.UTC); !got.Equal(want) {
+		t.Errorf("ToTime() = %v, want %v", got, want)
+	}
+
+	if !date.Equal(New(2024, time.March, 1)) {
+		t.Error("Equal() should compare normalized dates")
+	}
+}
+
 func TestAfter(t *testing.T) {
 	t.Parallel()
 

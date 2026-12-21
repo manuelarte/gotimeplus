@@ -7,6 +7,24 @@ import (
 	"github.com/google/go-cmp/cmp"
 )
 
+func TestNewOutOfRangeMonth(t *testing.T) {
+	t.Parallel()
+
+	month := New(2024, 13)
+	if month.Year() != 2024 || month.Month() != 13 {
+		t.Errorf("New() fields = %v/%v, want 2024/13", month.Year(), month.Month())
+	}
+
+	nextJanuary := New(2025, time.January)
+	if month.Equal(nextJanuary) {
+		t.Error("Equal() should compare the stored fields")
+	}
+
+	if !month.AddMonths(0).Equal(nextJanuary) {
+		t.Error("AddMonths(0) should normalize month 13")
+	}
+}
+
 func TestNew(t *testing.T) {
 	t.Parallel()
 

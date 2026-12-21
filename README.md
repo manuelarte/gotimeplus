@@ -12,7 +12,9 @@ GoTime Plus is a Go library that adds some missing functionality to the standard
     - [LocalDate](#localdate)
     - [LocalTime](#localtime)
     - [LocalDateTime](#localdatetime)
+    - [YearMonth](#yearmonth)
     - [TimePeriod](#timeperiod)
+  - [Parsing and formatting](#parsing-and-formatting)
   - 📂[Examples](#examples)
 
 ## ⬇️How to use it
@@ -58,8 +60,19 @@ It cannot represent a `time.Time` without additional information such as a time-
 e.g.:
 
 ```go
-newYear2025 := localdatetime.New(localdate.New(2025, 1, 1), localtime.New(0, 0, 0, 0))
+newYear2025 := localdatetime.New(2025, time.January, 1, 0, 0, 0, 0)
 ```
+
+`LocalDate`, `LocalTime`, and `LocalDateTime` retain out-of-range fields instead
+of rejecting them. Conversion to `time.Time` and comparisons normalize those
+fields as `time.Date` does. For example, a `LocalTime` of 25:00 converts to
+01:00 on the day after the supplied date; its `Hour` getter still returns 25.
+`LocalTime` comparisons use a fixed reference date, so 25:00 is after 01:00.
+
+### YearMonth
+
+`yearmonth.New` also retains out-of-range months. Comparisons use the stored
+fields, whereas `AddMonths` and `AddYears` normalize the resulting year and month.
 
 ### TimePeriod
 
@@ -89,6 +102,18 @@ tp         ____|‾‾‾‾|___...
 > [!WARNING]
 > Passing `nil` to `startTime` or `endTime` indicates an unbounded period on that side.
 
+The period copies its endpoints on construction. Its getters return copies, so
+changing an input or returned `time.Time` does not change the period.
+
+`Duration` returns the maximum `time.Duration` for an unbounded period. As with
+`time.Time.Sub`, a sufficiently long finite period also saturates at that value,
+so use the endpoint getters to distinguish it from an unbounded period.
+
+Periods are half-open: the start is included and the end is excluded. Touching
+periods do not overlap. Equal endpoints define an empty period with zero
+duration, which overlaps nothing. When `Overlaps` returns `false`, its period
+result should be ignored.
+
 ---
 
 The struct also provides a function `Overlaps`. This method checks whether two time periods overlap.
@@ -102,9 +127,25 @@ Resulting Overlap
 tp  ____|‾‾‾‾|_________...
 ```
 
+## Parsing and formatting
+
+The local types provide `Parse` functions and `String` methods:
+
+| Type | Format | Example |
+|---|---|---|
+| `localdate` | `YYYY-MM-DD` | `2024-02-29` |
+| `localtime` | `HH:MM:SS[.fraction]` | `12:34:56.123` |
+| `localdatetime` | `YYYY-MM-DDTHH:MM:SS[.fraction]` | `2024-02-29T12:34:56` |
+| `yearmonth` | `YYYY-MM` | `2024-02` |
+
+Parsing requires valid fields, four-digit years (`0000` through `9999`), and
+at most nine fractional digits. `String` preserves out-of-range fields;
+it does not normalize or validate them.
+
 ## 📂Examples
 
-Refer to the [examples](./examples) directory for usage examples.
+Refer to the [examples](./examples) directory and the `Parse` examples in each
+local package for usage examples.
 
 [javaLocalDate]: https://docs.oracle.com/javase/8/docs/api/java/time/LocalDate.html
 [javaLocalTime]: https://docs.oracle.com/javase/8/docs/api/java/time/LocalTime.html

@@ -19,6 +19,8 @@ type (
 		Compare(YearMonth) int
 		// Equal returns true if this YearMonth equals the specified YearMonth.
 		Equal(YearMonth) bool
+		// String formats the year and month.
+		String() string
 		// Year Get the year and month.
 		Year() int
 		// Month Get the month.
@@ -32,7 +34,8 @@ type (
 	}
 )
 
-// New Creates a new YearMonth.
+// New constructs a YearMonth, retaining out-of-range months.
+// Comparisons use the stored fields; AddMonths and AddYears normalize the month.
 func New(year int, month time.Month) YearMonth {
 	return yearMonth{
 		year:  year,

@@ -7,6 +7,26 @@ import (
 	"github.com/manuelarte/gotimeplus/localdate"
 )
 
+func TestNewOutOfRangeTime(t *testing.T) {
+	t.Parallel()
+
+	clock := New(25, 0, 0, 0)
+	if got := clock.Hour(); got != 25 {
+		t.Errorf("New().Hour() = %v, want 25", got)
+	}
+
+	date := localdate.New(2024, time.January, 1)
+
+	want := time.Date(2024, time.January, 2, 1, 0, 0, 0, time.UTC)
+	if got := clock.ToTime(date, time.UTC); !got.Equal(want) {
+		t.Errorf("ToTime() = %v, want %v", got, want)
+	}
+
+	if !clock.After(New(1, 0, 0, 0)) {
+		t.Error("After() should include the day overflow")
+	}
+}
+
 func TestBefore(t *testing.T) {
 	t.Parallel()
 
