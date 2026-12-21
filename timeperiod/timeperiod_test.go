@@ -50,6 +50,14 @@ func TestGetDuration(t *testing.T) {
 			),
 			want: 1<<63 - 1,
 		},
+		"No start, max duration": {
+			timePeriod: Must(nil, yearMonthDay(2022, time.January, 1)),
+			want:       1<<63 - 1,
+		},
+		"No endpoints, max duration": {
+			timePeriod: Infinite,
+			want:       1<<63 - 1,
+		},
 	}
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -883,15 +891,21 @@ func TestOverlapBoundaryBehavior(t *testing.T) {
 	empty := Must(&middle, &middle)
 	container := Must(&start, &end)
 
+	if got := empty.Duration(); got != 0 {
+		t.Errorf("empty.Duration() = %v, want 0", got)
+	}
+
 	tests := map[string]struct {
 		a, b TimePeriod
 		want bool
 	}{
 		"touching periods":             {left, right, false},
 		"empty period against itself":  {empty, empty, false},
-		"empty period inside bounded":  {empty, container, true},
-		"bounded containing empty":     {container, empty, true},
-		"empty period inside infinite": {empty, Infinite, true},
+		"empty period inside bounded":  {empty, container, false},
+		"bounded containing empty":     {container, empty, false},
+		"empty period inside infinite": {empty, Infinite, false},
+		"infinite containing empty":    {Infinite, empty, false},
+		"nonempty overlap":             {left, container, true},
 	}
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -902,8 +916,8 @@ func TestOverlapBoundaryBehavior(t *testing.T) {
 				t.Fatalf("Overlaps() = %v, want %v", ok, test.want)
 			}
 
-			if ok && overlap.Duration() != 0 {
-				t.Errorf("Overlaps() duration = %v, want 0", overlap.Duration())
+			if ok && overlap.Duration() != time.Hour {
+				t.Errorf("Overlaps() duration = %v, want %v", overlap.Duration(), time.Hour)
 			}
 		})
 	}

@@ -19,18 +19,20 @@ var (
 )
 
 type (
-	// TimePeriod to track a Period of Time. It's composed of a StartTime and an EndTime
-	// If StartTime is nil, then it means the beginning of time.
-	// If EndTime is nil, then it means the end of time.
+	// TimePeriod represents a half-open interval [start, end).
+	// A nil start or end represents an unbounded endpoint.
+	// Equal start and end times represent an empty period.
 	TimePeriod interface {
 		// StartTime returns a copy of the start time, or nil if unbounded.
 		StartTime() *time.Time
 		// EndTime returns a copy of the end time, or nil if unbounded.
 		EndTime() *time.Time
 
-		// Duration Returns the duration of this period.
+		// Duration returns the duration, or the maximum [time.Duration] for an unbounded
+		// period. A finite duration may also saturate at the maximum, as in [time.Time.Sub].
 		Duration() time.Duration
-		// Overlaps Returns the overlap period between the two time periods, and whether it overlaps or not.
+		// Overlaps returns the intersection and whether it is nonempty.
+		// The returned period is only meaningful when the boolean is true.
 		Overlaps(other TimePeriod) (TimePeriod, bool)
 	}
 
@@ -65,10 +67,10 @@ func New(startTime, endTime *time.Time) (TimePeriod, error) {
 	}, nil
 }
 
-// Duration Returns the duration of this period.
+// Duration returns the duration, or the maximum [time.Duration] if unbounded.
+// Finite durations exceeding the maximum also saturate at that value.
 func (tp startTimeEndTimePeriod) Duration() time.Duration {
 	if tp.startTime == nil || tp.endTime == nil {
-		// return maxDuration
 		return 1<<63 - 1
 	}
 
@@ -80,7 +82,8 @@ func (tp startTimeEndTimePeriod) EndTime() *time.Time {
 	return copyTime(tp.endTime)
 }
 
-// Overlaps Returns the overlap period between the two time periods, and whether it overlaps or not.
+// Overlaps returns the intersection and whether it is nonempty.
+// The returned period is only meaningful when the boolean is true.
 func (tp startTimeEndTimePeriod) Overlaps(other TimePeriod) (TimePeriod, bool) {
 	if tp.doesIntersect(other) {
 		return tp.intersect(other), true
@@ -94,18 +97,27 @@ func (tp startTimeEndTimePeriod) StartTime() *time.Time {
 }
 
 func (tp startTimeEndTimePeriod) doesIntersect(comparePeriod TimePeriod) bool {
+	if tp.startTime != nil && tp.endTime != nil && tp.startTime.Equal(*tp.endTime) {
+		return false
+	}
+
+	otherStart, otherEnd := comparePeriod.StartTime(), comparePeriod.EndTime()
+	if otherStart != nil && otherEnd != nil && otherStart.Equal(*otherEnd) {
+		return false
+	}
+
 	// Condition 1: tp.start < comparePeriod.end
 	// True if comparePeriod.end is nil (infinity) or tp.start is nil (-infinity)
-	if comparePeriod.EndTime() != nil && tp.startTime != nil {
-		if !tp.startTime.Before(*comparePeriod.EndTime()) {
+	if otherEnd != nil && tp.startTime != nil {
+		if !tp.startTime.Before(*otherEnd) {
 			return false
 		}
 	}
 
 	// Condition 2: comparePeriod.start < tp.end
 	// True if tp.end is nil (infinity) or comparePeriod.start is nil (-infinity)
-	if tp.endTime != nil && comparePeriod.StartTime() != nil {
-		if !comparePeriod.StartTime().Before(*tp.endTime) {
+	if tp.endTime != nil && otherStart != nil {
+		if !otherStart.Before(*tp.endTime) {
 			return false
 		}
 	}

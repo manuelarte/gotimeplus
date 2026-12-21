@@ -104,6 +104,15 @@ tp         ____|‾‾‾‾|___...
 The period copies its endpoints on construction. Its getters return copies, so
 changing an input or returned `time.Time` does not change the period.
 
+`Duration` returns the maximum `time.Duration` for an unbounded period. As with
+`time.Time.Sub`, a sufficiently long finite period also saturates at that value,
+so use the endpoint getters to distinguish it from an unbounded period.
+
+Periods are half-open: the start is included and the end is excluded. Touching
+periods do not overlap. Equal endpoints define an empty period with zero
+duration, which overlaps nothing. When `Overlaps` returns `false`, its period
+result should be ignored.
+
 ---
 
 The struct also provides a function `Overlaps`. This method checks whether two time periods overlap.
