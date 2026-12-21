@@ -872,6 +872,69 @@ func TestStartTimeInputReassignedDoesNotAffect(t *testing.T) {
 	}
 }
 
+func TestTimePeriodDoesNotShareEndpointPointers(t *testing.T) {
+	t.Parallel()
+
+	tests := map[string]func(TimePeriod, *time.Time, *time.Time){
+		"input start": func(_ TimePeriod, start, _ *time.Time) {
+			*start = start.Add(2 * time.Hour)
+		},
+		"input end": func(_ TimePeriod, _, end *time.Time) {
+			*end = end.Add(-2 * time.Hour)
+		},
+		"getter start": func(period TimePeriod, _, _ *time.Time) {
+			start := period.StartTime()
+			*start = start.Add(2 * time.Hour)
+		},
+		"getter end": func(period TimePeriod, _, _ *time.Time) {
+			end := period.EndTime()
+			*end = end.Add(-2 * time.Hour)
+		},
+	}
+
+	for name, mutate := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			start := time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)
+			end := start.Add(time.Hour)
+			period := Must(&start, &end)
+
+			mutate(period, &start, &end)
+			if got := period.Duration(); got != time.Hour {
+				t.Errorf("Duration() after endpoint mutation = %v, want %v", got, time.Hour)
+			}
+		})
+	}
+}
+
+func TestOverlapCopiesOtherPeriodEndpoints(t *testing.T) {
+	t.Parallel()
+
+	start := time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)
+	end := start.Add(time.Hour)
+	other := mutableTestPeriod{TimePeriod: Infinite, start: &start, end: &end}
+
+	overlap, ok := Infinite.Overlaps(other)
+	if !ok {
+		t.Fatal("expected overlap")
+	}
+
+	start = start.Add(2 * time.Hour)
+	end = end.Add(-2 * time.Hour)
+	if got := overlap.Duration(); got != time.Hour {
+		t.Errorf("Duration() after mutating other period = %v, want %v", got, time.Hour)
+	}
+}
+
+type mutableTestPeriod struct {
+	TimePeriod
+	start, end *time.Time
+}
+
+func (p mutableTestPeriod) StartTime() *time.Time { return p.start }
+func (p mutableTestPeriod) EndTime() *time.Time   { return p.end }
+
 func yearMonthDay(year int, month time.Month, day int) *time.Time {
 	return ptr(time.Date(year, month, day, 0, 0, 0, 0, time.UTC))
 }

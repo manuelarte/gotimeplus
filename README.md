@@ -89,6 +89,9 @@ tp         ____|‾‾‾‾|___...
 > [!WARNING]
 > Passing `nil` to `startTime` or `endTime` indicates an unbounded period on that side.
 
+The period copies its endpoints on construction. Its getters return copies, so
+changing an input or returned `time.Time` does not change the period.
+
 ---
 
 The struct also provides a function `Overlaps`. This method checks whether two time periods overlap.

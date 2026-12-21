@@ -23,7 +23,9 @@ type (
 	// If StartTime is nil, then it means the beginning of time.
 	// If EndTime is nil, then it means the end of time.
 	TimePeriod interface {
+		// StartTime returns a copy of the start time, or nil if unbounded.
 		StartTime() *time.Time
+		// EndTime returns a copy of the end time, or nil if unbounded.
 		EndTime() *time.Time
 
 		// Duration Returns the duration of this period.
@@ -39,7 +41,7 @@ type (
 	}
 )
 
-// New Creates a new TimePeriod based on a start time and an end time
+// New Creates a new TimePeriod based on copies of the start and end times.
 // Returns either the time period of an error if the end time is before the start time.
 func New(startTime, endTime *time.Time) (TimePeriod, error) {
 	if (startTime != nil && endTime != nil) && endTime.Before(*startTime) {
@@ -47,8 +49,8 @@ func New(startTime, endTime *time.Time) (TimePeriod, error) {
 	}
 
 	return startTimeEndTimePeriod{
-		startTime: startTime,
-		endTime:   endTime,
+		startTime: copyTime(startTime),
+		endTime:   copyTime(endTime),
 	}, nil
 }
 
@@ -75,7 +77,7 @@ func (tp startTimeEndTimePeriod) Duration() time.Duration {
 
 // EndTime Returns the end time of this period.
 func (tp startTimeEndTimePeriod) EndTime() *time.Time {
-	return tp.endTime
+	return copyTime(tp.endTime)
 }
 
 // Overlaps Returns the overlap period between the two time periods, and whether it overlaps or not.
@@ -88,7 +90,7 @@ func (tp startTimeEndTimePeriod) Overlaps(other TimePeriod) (TimePeriod, bool) {
 }
 
 func (tp startTimeEndTimePeriod) StartTime() *time.Time {
-	return tp.startTime
+	return copyTime(tp.startTime)
 }
 
 func (tp startTimeEndTimePeriod) doesIntersect(comparePeriod TimePeriod) bool {
@@ -133,7 +135,16 @@ func (tp startTimeEndTimePeriod) intersect(comparePeriod TimePeriod) TimePeriod 
 	}
 
 	return startTimeEndTimePeriod{
-		startTime: start,
-		endTime:   end,
+		startTime: copyTime(start),
+		endTime:   copyTime(end),
 	}
+}
+
+func copyTime(t *time.Time) *time.Time {
+	if t == nil {
+		return nil
+	}
+
+	value := *t
+	return &value
 }
