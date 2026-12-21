@@ -14,6 +14,7 @@ GoTime Plus is a Go library that adds some missing functionality to the standard
     - [LocalDateTime](#localdatetime)
     - [YearMonth](#yearmonth)
     - [TimePeriod](#timeperiod)
+  - [Parsing and formatting](#parsing-and-formatting)
   - 📂[Examples](#examples)
 
 ## ⬇️How to use it
@@ -126,9 +127,25 @@ Resulting Overlap
 tp  ____|‾‾‾‾|_________...
 ```
 
+## Parsing and formatting
+
+The local types provide `Parse` functions and `String` methods:
+
+| Type | Format | Example |
+|---|---|---|
+| `localdate` | `YYYY-MM-DD` | `2024-02-29` |
+| `localtime` | `HH:MM:SS[.fraction]` | `12:34:56.123` |
+| `localdatetime` | `YYYY-MM-DDTHH:MM:SS[.fraction]` | `2024-02-29T12:34:56` |
+| `yearmonth` | `YYYY-MM` | `2024-02` |
+
+Parsing requires valid fields, four-digit years (`0000` through `9999`), and
+at most nine fractional digits. `String` preserves out-of-range fields;
+it does not normalize or validate them.
+
 ## 📂Examples
 
-Refer to the [examples](./examples) directory for usage examples.
+Refer to the [examples](./examples) directory and the `Parse` examples in each
+local package for usage examples.
 
 [javaLocalDate]: https://docs.oracle.com/javase/8/docs/api/java/time/LocalDate.html
 [javaLocalTime]: https://docs.oracle.com/javase/8/docs/api/java/time/LocalTime.html

@@ -17,6 +17,8 @@ type (
 		// Equal reports whether the LocalDate is equal to the given other LocalDate.
 		Equal(other LocalDate) bool
 		Month() time.Month
+		// String formats the date as year-month-day.
+		String() string
 		// ToTime converts the LocalDate to a time.Time at midnight in the provided location.
 		ToTime(loc *time.Location) time.Time
 		Year() int

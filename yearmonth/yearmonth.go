@@ -19,6 +19,8 @@ type (
 		Compare(YearMonth) int
 		// Equal returns true if this YearMonth equals the specified YearMonth.
 		Equal(YearMonth) bool
+		// String formats the year and month.
+		String() string
 		// Year Get the year and month.
 		Year() int
 		// Month Get the month.

@@ -20,6 +20,8 @@ type (
 		Before(other LocalDateTime) bool
 		// Equal reports whether the LocalDateTime is equal to the given other LocalDateTime.
 		Equal(other LocalDateTime) bool
+		// String formats the local date and time.
+		String() string
 		// ToTime converts the LocalDateTime to a time.Time in the provided location.
 		ToTime(loc *time.Location) time.Time
 	}

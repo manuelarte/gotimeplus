@@ -23,6 +23,8 @@ type (
 		Min() int
 		Nanosecond() int
 		Sec() int
+		// String formats the local time.
+		String() string
 		// ToTime converts the LocalTime to a time.Time provided with a LocalDate and a location.
 		ToTime(localDate localdate.LocalDate, loc *time.Location) time.Time
 	}
